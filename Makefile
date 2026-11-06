@@ -1,16 +1,14 @@
-CC = cc
-CFLAGS = -O3 -std=c11 -Wall -Wextra -Werror
-build/tunnel: src/tunnel.c build/libpacket.so | build
-	$(CC) $(CFLAGS) $< -Lbuild -lpacket -Wl,-rpath,'$$ORIGIN' -lssl -lcrypto -o $@
+all:
+	$(MAKE) -C security
+	$(MAKE) -C assembly
 
-build/libpacket.so: src/packet.c | build
-	$(CC) $(CFLAGS) -fPIC -shared $< -o $@
+test: all
+	$(MAKE) -C security test
+	$(MAKE) -C assembly test
+	cd assembly && python3 tests/replay.py
 
-build:
-	mkdir -p $@
+net-test: all
+	sudo bash security/tests/netns.sh
+	sudo env PROFILE=bucket bash security/tests/netns.sh
 
-test: build/tunnel
-	python3 tests/session.py
-	python3 tests/wire.py
-
-.PHONY: test
+.PHONY: all test net-test

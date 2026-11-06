@@ -73,3 +73,39 @@ POLICY:
     ret
 .size POLICY, .-POLICY
 .section .note.GNU-stack,"",@progbits
+
+/* rdi: {top, seen}; rsi: authenticated sequence number. */
+.text
+.globl replay_accept
+.type replay_accept, @function
+replay_accept:
+    xor eax, eax
+    test rsi, rsi
+    je .Lreturn
+    mov rcx, [rdi]
+    cmp rsi, rcx
+    ja .Ladvance
+    sub rcx, rsi
+    cmp rcx, 64
+    jae .Lreturn
+    mov rdx, [rdi+8]
+    bts rdx, rcx
+    jc .Lreturn
+    jmp .Lcommit
+.Ladvance:
+    mov rcx, rsi
+    sub rcx, [rdi]
+    mov [rdi], rsi
+    xor edx, edx
+    cmp rcx, 64
+    jae .Lnewest
+    mov rdx, [rdi+8]
+    shl rdx, cl
+.Lnewest:
+    or rdx, 1
+.Lcommit:
+    mov [rdi+8], rdx
+    mov eax, 1
+.Lreturn:
+    ret
+.size replay_accept, .-replay_accept

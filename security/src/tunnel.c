@@ -12,6 +12,7 @@
 #include <openssl/err.h>
 #include <openssl/ssl.h>
 #include <openssl/x509v3.h>
+#include "d1.h"
 
 int packet_allowed(const uint8_t *, size_t, uint32_t, uint32_t);
 enum { MAX_IP = 1500 };
@@ -71,7 +72,7 @@ static int forward(SSL *tls, int tun, struct in_addr local, struct in_addr peer)
 /* The launcher passes connected TCP and TUN descriptors, certificates and peer policy. */
 int main(int argc, char **argv)
 {
-    if (argc != 11) {
+    if (argc != 11 && argc != 13) {
         fprintf(stderr, "use tools/node.py to launch this worker\n");
         return 2;
     }
@@ -99,7 +100,9 @@ int main(int argc, char **argv)
     if (SSL_get_verify_result(tls) != X509_V_OK) goto done;
     fprintf(stderr, "authenticated %s via %s %s, node=%s\n",
             argv[7], SSL_get_version(tls), SSL_get_cipher(tls), argv[8]);
-    status = forward(tls, tun, local, peer);
+    status = argc == 11 ? forward(tls, tun, local, peer)
+        : d1_run(tls, tun, atoi(argv[11]), server, strcmp(argv[12], "bucket") == 0,
+                 local.s_addr, peer.s_addr);
 done:
     if (status) ERR_print_errors_fp(stderr);
     SSL_free(tls);

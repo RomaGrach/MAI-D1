@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--core", type=Path, default=Path("../mai-vpn-core"))
+parser.add_argument("--core", type=Path, default=Path("../security"))
 parser.add_argument("--asm", type=Path, default=Path("build/asm/libpacket.so"))
 parser.add_argument("--rounds", type=int, default=5)
 args = parser.parse_args()

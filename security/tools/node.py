@@ -14,6 +14,9 @@ parser.add_argument("local", type=ipaddress.IPv4Address)
 parser.add_argument("peer", type=ipaddress.IPv4Address)
 parser.add_argument("--dev", default="mvpn0")
 parser.add_argument("--port", type=int, default=7443)
+parser.add_argument("--transport", choices=["d1", "tls-stream"], default="d1")
+parser.add_argument("--profile", choices=["raw", "bucket"], default="raw")
+parser.add_argument("--udp-port", type=int, default=7444, help="fixed UDP port on both peers")
 parser.add_argument("--cert-dir", type=Path, required=True)
 parser.add_argument("--worker", type=Path, default=Path(__file__).resolve().parents[1] / "build/tunnel")
 args = parser.parse_args()
@@ -39,6 +42,13 @@ for option in (socket.SO_RCVTIMEO, socket.SO_SNDTIMEO):
 for fd in (conn.fileno(), tun):
     os.set_inheritable(fd, True)
 certs = args.cert_dir
+extra = []
+if args.transport == "d1":
+    udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    udp.bind((conn.getsockname()[0], args.udp_port))
+    udp.connect((conn.getpeername()[0], args.udp_port))
+    udp.set_inheritable(True)
+    extra = [str(udp.fileno()), args.profile]
 os.execv(args.worker, [str(args.worker), args.role, str(conn.fileno()), str(tun),
     str(certs / "ca.pem"), str(certs / f"{args.role}.pem"), str(certs / f"{args.role}.key"),
-    opposite + ".vpn.test", args.role, str(args.local), str(args.peer)])
+    opposite + ".vpn.test", args.role, str(args.local), str(args.peer), *extra])
