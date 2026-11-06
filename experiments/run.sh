@@ -7,6 +7,7 @@ mkdir -p "$out"
 make test
 { uname -srm; cc --version; openssl version; lscpu; git rev-parse HEAD; } > "$out/environment.txt"
 ./assembly/build/bench > "$out/headers.csv"
+sudo env CHECK_RECONNECT=1 bash security/tests/netns.sh
 for profile in raw bucket; do
   sudo env CAPTURE_DIR="$out" PROFILE="$profile" bash security/tests/netns.sh
 done

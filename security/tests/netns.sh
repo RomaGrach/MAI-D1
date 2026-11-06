@@ -36,15 +36,31 @@ if [[ -n "${PACKET_LIB_DIR:-}" ]]; then
   worker_env+=(LD_LIBRARY_PATH="$PACKET_LIB_DIR")
 fi
 profile=${PROFILE:-raw}
-ip netns exec "$right" "${worker_env[@]}" python3 tools/node.py server 192.0.2.2 10.77.0.2 10.77.0.1 --cert-dir "$tmp/pki" --profile "$profile" >"$tmp/server" 2>&1 &
+launcher=tools/node.py
+if [[ "${CHECK_RECONNECT:-0}" == 1 ]]; then launcher=tools/service.py; fi
+ip netns exec "$right" "${worker_env[@]}" python3 "$launcher" server 192.0.2.2 10.77.0.2 10.77.0.1 --cert-dir "$tmp/pki" --profile "$profile" >"$tmp/server" 2>&1 &
 pids+=($!)
 for _ in {1..100}; do grep -q '^listening' "$tmp/server" && break; sleep .05; done
 grep -q '^listening' "$tmp/server" || { cat "$tmp/server"; exit 1; }
-ip netns exec "$left" "${worker_env[@]}" python3 tools/node.py client 192.0.2.2 10.77.0.1 10.77.0.2 --cert-dir "$tmp/pki" --profile "$profile" >"$tmp/client" 2>&1 &
+ip netns exec "$left" "${worker_env[@]}" python3 "$launcher" client 192.0.2.2 10.77.0.1 10.77.0.2 --cert-dir "$tmp/pki" --profile "$profile" >"$tmp/client" 2>&1 &
 pids+=($!)
 if ! ip netns exec "$left" ping -c 3 -W 2 10.77.0.2; then cat "$tmp/server" "$tmp/client"; exit 1; fi
 ip netns exec "$right" ping -c 1 -W 2 -s 1332 10.77.0.1
 cat "$tmp/server" "$tmp/client"
+if [[ "${CHECK_RECONNECT:-0}" == 1 ]]; then
+  supervisor=${pids[0]}
+  child=$(cat "/proc/$supervisor/task/$supervisor/children")
+  child=${child// /}
+  [[ "$child" =~ ^[0-9]+$ ]]
+  kill -TERM "$child"
+  for _ in {1..100}; do
+    [[ $(grep -c 'MAI-D1/1 ready' "$tmp/server") -ge 2 ]] && break
+    sleep .1
+  done
+  [[ $(grep -c 'MAI-D1/1 ready' "$tmp/server") -ge 2 ]]
+  ip netns exec "$left" ping -c 1 -W 2 10.77.0.2
+  echo "PASS: new authenticated session after worker termination"
+fi
 if [[ -n "${CAPTURE_DIR:-}" ]]; then
   mkdir -p "$CAPTURE_DIR"
   ip netns exec "$left" python3 tests/observe.py "$CAPTURE_DIR" "$profile" >"$tmp/observer" 2>&1 &
