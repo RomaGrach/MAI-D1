@@ -55,10 +55,11 @@ def trial(ca, other, mode):
             tx.send(marker)
             assert rx.recv(2048) == marker
 
-with tempfile.TemporaryDirectory() as tmp:
-    ca, other = Path(tmp) / "trusted", Path(tmp) / "other"
-    for path in (ca, other):
-        subprocess.run(["bash", ROOT / "tools/certs.sh", path], check=True)
-    for mode in ("valid", "wrong-name", "foreign-ca"):
-        trial(ca, other, mode)
-        print(mode, "PASS")
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as tmp:
+        ca, other = Path(tmp) / "trusted", Path(tmp) / "other"
+        for path in (ca, other):
+            subprocess.run(["bash", ROOT / "tools/certs.sh", path], check=True)
+        for mode in ("valid", "wrong-name", "foreign-ca"):
+            trial(ca, other, mode)
+            print(mode, "PASS")

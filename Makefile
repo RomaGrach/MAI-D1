@@ -11,5 +11,6 @@ build:
 
 test: build/tunnel
 	python3 tests/session.py
+	python3 tests/wire.py
 
 .PHONY: test
