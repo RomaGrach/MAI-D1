@@ -1,9 +1,10 @@
 CC = cc
 CFLAGS = -O3 -std=c11 -Wall -Wextra -Werror
-PACKET ?= src/packet.c
+build/tunnel: src/tunnel.c build/libpacket.so | build
+	$(CC) $(CFLAGS) $< -Lbuild -lpacket -Wl,-rpath,'$$ORIGIN' -lssl -lcrypto -o $@
 
-build/tunnel: src/tunnel.c $(PACKET) | build
-	$(CC) $(CFLAGS) $^ -lssl -lcrypto -o $@
+build/libpacket.so: src/packet.c | build
+	$(CC) $(CFLAGS) -fPIC -shared $< -o $@
 
 build:
 	mkdir -p $@

@@ -13,7 +13,7 @@
 #include <openssl/ssl.h>
 #include <openssl/x509v3.h>
 
-unsigned packet_header(const uint8_t *, size_t);
+int packet_allowed(const uint8_t *, size_t, uint32_t, uint32_t);
 enum { MAX_IP = 1500 };
 
 static int transfer(SSL *tls, uint8_t *buf, size_t len, int sending)
@@ -26,12 +26,6 @@ static int transfer(SSL *tls, uint8_t *buf, size_t len, int sending)
         len -= (size_t)count;
     }
     return 1;
-}
-
-static int allowed(const uint8_t *ip, size_t len, struct in_addr src, struct in_addr dst)
-{
-    return packet_header(ip, len) && memcmp(ip + 12, &src, 4) == 0
-                                  && memcmp(ip + 16, &dst, 4) == 0;
 }
 
 static int forward(SSL *tls, int tun, struct in_addr local, struct in_addr peer)
@@ -49,7 +43,7 @@ static int forward(SSL *tls, int tun, struct in_addr local, struct in_addr peer)
             if (!transfer(tls, frame, 2, 0)) break;
             size_t size = (unsigned)frame[0] * 256u + frame[1];
             if (size < 20 || size > MAX_IP || !transfer(tls, frame + 2, size, 0)) break;
-            if (allowed(frame + 2, size, peer, local)) {
+            if (packet_allowed(frame + 2, size, peer.s_addr, local.s_addr)) {
                 if (write(tun, frame + 2, size) != (ssize_t)size) break;
                 ++rx;
             } else {
@@ -59,7 +53,7 @@ static int forward(SSL *tls, int tun, struct in_addr local, struct in_addr peer)
         if (fds[1].revents & POLLIN) {
             ssize_t size = read(tun, frame + 2, MAX_IP + 1);
             if (size <= 0) break;
-            if (allowed(frame + 2, (size_t)size, local, peer)) {
+            if (packet_allowed(frame + 2, (size_t)size, local.s_addr, peer.s_addr)) {
                 frame[0] = (uint8_t)(size >> 8);
                 frame[1] = (uint8_t)size;
                 if (!transfer(tls, frame, (size_t)size + 2, 1)) break;

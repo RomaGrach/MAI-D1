@@ -30,12 +30,24 @@ ip -n "$left" link set outer0 up
 ip -n "$right" link set outer1 up
 ip -n "$left" addr add 10.77.0.1 peer 10.77.0.2 dev mvpn0
 ip -n "$right" addr add 10.77.0.2 peer 10.77.0.1 dev mvpn0
-ip netns exec "$right" python3 tools/node.py server 192.0.2.2 10.77.0.2 10.77.0.1 --cert-dir "$tmp/pki" >"$tmp/server" 2>&1 &
+worker_env=(env)
+if [[ -n "${PACKET_LIB_DIR:-}" ]]; then
+  test -f "$PACKET_LIB_DIR/libpacket.so"
+  worker_env+=(LD_LIBRARY_PATH="$PACKET_LIB_DIR")
+fi
+ip netns exec "$right" "${worker_env[@]}" python3 tools/node.py server 192.0.2.2 10.77.0.2 10.77.0.1 --cert-dir "$tmp/pki" >"$tmp/server" 2>&1 &
 pids+=($!)
 for _ in {1..100}; do grep -q '^listening' "$tmp/server" && break; sleep .05; done
 grep -q '^listening' "$tmp/server" || { cat "$tmp/server"; exit 1; }
-ip netns exec "$left" python3 tools/node.py client 192.0.2.2 10.77.0.1 10.77.0.2 --cert-dir "$tmp/pki" >"$tmp/client" 2>&1 &
+ip netns exec "$left" "${worker_env[@]}" python3 tools/node.py client 192.0.2.2 10.77.0.1 10.77.0.2 --cert-dir "$tmp/pki" >"$tmp/client" 2>&1 &
 pids+=($!)
 if ! ip netns exec "$left" ping -c 3 -W 2 10.77.0.2; then cat "$tmp/server" "$tmp/client"; exit 1; fi
 ip netns exec "$right" ping -c 2 -W 2 -s 1472 10.77.0.1
 cat "$tmp/server" "$tmp/client"
+if [[ "${MEASURE_STREAM:-0}" == 1 ]]; then
+  ip netns exec "$right" python3 tests/stream.py server >"$tmp/sink" 2>&1 &
+  pids+=($!)
+  for _ in {1..100}; do grep -q '^ready' "$tmp/sink" && break; sleep .05; done
+  grep -q '^ready' "$tmp/sink"
+  ip netns exec "$left" python3 tests/stream.py client
+fi
