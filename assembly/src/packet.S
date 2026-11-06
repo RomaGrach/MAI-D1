@@ -28,6 +28,35 @@ ENTRY:
     rol dx, 8
     cmp edx, esi
     jne .Ldrop
+    /* The common 20- and maximal 60-byte headers need only 2 or 7
+       unaligned qword loads and a dword tail. ADD/ADC performs the
+       one's-complement end-around carry before reducing to 16 bits. */
+    cmp eax, 20
+    je .Lshort
+    cmp eax, 60
+    jne .Lwords
+    mov rdx, QWORD PTR [rdi]
+    add rdx, QWORD PTR [rdi+8]
+    adc rdx, QWORD PTR [rdi+16]
+    adc rdx, QWORD PTR [rdi+24]
+    adc rdx, QWORD PTR [rdi+32]
+    adc rdx, QWORD PTR [rdi+40]
+    adc rdx, QWORD PTR [rdi+48]
+    mov ecx, DWORD PTR [rdi+56]
+    jmp .Ltail
+.Lshort:
+    mov rdx, QWORD PTR [rdi]
+    add rdx, QWORD PTR [rdi+8]
+    mov ecx, DWORD PTR [rdi+16]
+.Ltail:
+    adc rdx, rcx
+    adc rdx, 0
+    mov rcx, rdx
+    shr rcx, 32
+    add edx, ecx
+    adc edx, 0
+    jmp .Lfold
+.Lwords:
     /* Sum little-endian 16-bit words. Byte-swapping the final one's-complement
        sum leaves the all-ones acceptance condition unchanged (RFC 1071). */
     xor edx, edx
@@ -38,6 +67,7 @@ ENTRY:
     add ecx, 2
     cmp ecx, eax
     jb .Lsum
+.Lfold:
     mov ecx, edx
     shr ecx, 16
     add dx, cx

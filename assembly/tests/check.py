@@ -38,7 +38,7 @@ if __name__ == "__main__":
         (args.fixtures / "BAD.PKT").write_bytes(p)
     else:
         lib = ctypes.CDLL(str(Path("build/libpacket.so").resolve()))
-        funcs = (lib.packet_header, lib.packet_asm)
+        funcs = (lib.packet_header, lib.packet_asm, lib.packet_wide)
         policies = (lib.packet_allowed, lib.packet_allowed_asm)
         for fn in policies:
             fn.argtypes = (ctypes.c_void_p, ctypes.c_size_t, ctypes.c_uint32, ctypes.c_uint32)

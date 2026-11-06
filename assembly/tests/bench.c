@@ -6,6 +6,7 @@
 #include <time.h>
 unsigned packet_header(const uint8_t *, size_t);
 unsigned packet_asm(const uint8_t *, size_t);
+unsigned packet_wide(const uint8_t *, size_t);
 typedef unsigned (*kernel)(const uint8_t *, size_t);
 enum { COUNT = 256, LOOPS = 1200, ROUNDS = 15 };
 static uint8_t corpus[COUNT][1500];
@@ -32,7 +33,7 @@ static double measure(kernel f, unsigned n, unsigned expected)
 int main(void)
 {
     unsigned lengths[] = {64, 512, 1500};
-    puts("bytes,header,round,c_ns_packet,asm_ns_packet");
+    puts("bytes,header,round,c_ns_packet,asm_ns_packet,wide_c_ns_packet");
     for (unsigned s = 0; s < 3; ++s) {
         unsigned n = lengths[s];
         for (unsigned h = 20; h <= 60; h += 40) {
@@ -51,15 +52,14 @@ int main(void)
             }
             unsigned expected = LOOPS * COUNT * h;
             for (int r = -1; r < ROUNDS; ++r) {
-                double c, a;
-                if (r % 2) {
-                    a = measure(packet_asm, n, expected);
-                    c = measure(packet_header, n, expected);
-                } else {
-                    c = measure(packet_header, n, expected);
-                    a = measure(packet_asm, n, expected);
+                kernel versions[] = {packet_header, packet_asm, packet_wide};
+                double times[3];
+                for (unsigned step = 0; step < 3; ++step) {
+                    unsigned index = ((unsigned)(r + 1) + step) % 3;
+                    times[index] = measure(versions[index], n, expected);
                 }
-                if (r >= 0) printf("%u,%u,%d,%.3f,%.3f\n", n, h, r, c, a);
+                if (r >= 0) printf("%u,%u,%d,%.3f,%.3f,%.3f\n",
+                                   n,h,r,times[0],times[1],times[2]);
             }
         }
     }
