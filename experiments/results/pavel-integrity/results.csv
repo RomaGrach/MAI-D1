@@ -1,0 +1,4 @@
+fixture,wire_bytes,sequence_rejected,ciphertext_rejected,tag_rejected,total_rejected,unchanged_opens
+V,30,64,48,128,240,2
+R,50,64,208,128,400,2
+B,256,64,1856,128,2048,2

@@ -1,0 +1,64 @@
+{
+  "sample_count_per_profile": 1297,
+  "input_entropy_bits": 10.340963,
+  "profiles": {
+    "raw": {
+      "outer_classes": 1297,
+      "exact_guess_percent": 100.0,
+      "remaining_bits": 0.0,
+      "revealed_bits": 10.340963
+    },
+    "bucket": {
+      "outer_classes": 4,
+      "exact_guess_percent": 0.308404,
+      "remaining_bits": 8.454914,
+      "revealed_bits": 1.886049
+    },
+    "wireguard": {
+      "outer_classes": 82,
+      "exact_guess_percent": 6.322282,
+      "remaining_bits": 3.996916,
+      "revealed_bits": 6.344047
+    },
+    "esp": {
+      "outer_classes": 325,
+      "exact_guess_percent": 25.057826,
+      "remaining_bits": 1.997498,
+      "revealed_bits": 8.343465
+    }
+  },
+  "bucket_padding_vs_raw": {
+    "total_bytes": 247726,
+    "mean_bytes": 190.999229,
+    "median_bytes": 165,
+    "p95_nearest_rank_bytes": 447,
+    "max_bytes": 511,
+    "zero_padding_inner_lengths": [
+      230,
+      486,
+      998
+    ],
+    "by_outer_ipv4_bytes": {
+      "284": {
+        "samples": 167,
+        "padding_bytes": 13861,
+        "mean_padding_bytes": 83
+      },
+      "540": {
+        "samples": 256,
+        "padding_bytes": 32640,
+        "mean_padding_bytes": 127.5
+      },
+      "1052": {
+        "samples": 512,
+        "padding_bytes": 130816,
+        "mean_padding_bytes": 255.5
+      },
+      "1428": {
+        "samples": 362,
+        "padding_bytes": 70409,
+        "mean_padding_bytes": 194.5
+      }
+    }
+  }
+}
