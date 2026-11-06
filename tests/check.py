@@ -3,6 +3,7 @@ import argparse
 import ctypes
 from pathlib import Path
 import random
+import sys
 
 def checksum(data):
     s = sum(int.from_bytes(data[i:i+2], "big") for i in range(0, len(data), 2))
@@ -38,6 +39,10 @@ if __name__ == "__main__":
     else:
         lib = ctypes.CDLL(str(Path("build/libpacket.so").resolve()))
         funcs = (lib.packet_header, lib.packet_asm)
+        policies = (lib.packet_allowed, lib.packet_allowed_asm)
+        for fn in policies:
+            fn.argtypes = (ctypes.c_void_p, ctypes.c_size_t, ctypes.c_uint32, ctypes.c_uint32)
+            fn.restype = ctypes.c_int
         for fn in funcs:
             fn.argtypes = (ctypes.c_void_p, ctypes.c_size_t)
             fn.restype = ctypes.c_uint
@@ -49,6 +54,11 @@ if __name__ == "__main__":
             expected = reference(p)
             for fn in funcs:
                 assert fn(ctypes.byref(buf, 1), len(p)) == expected, (count, fn, expected)
+            src = int.from_bytes(p[12:16], sys.byteorder)
+            dst = int.from_bytes(p[16:20], sys.byteorder)
+            for fn in policies:
+                for x, y in [(src, dst), (src ^ 1, dst), (src, dst ^ 1)]:
+                    assert fn(ctypes.byref(buf, 1), len(p), x, y) == bool(expected and (x, y) == (src, dst))
             count += 1
         for n in range(65):
             check(bytes(n))

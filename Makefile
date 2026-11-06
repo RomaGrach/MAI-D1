@@ -1,6 +1,10 @@
 CC = cc
 CFLAGS = -O3 -std=c11 -Wall -Wextra -Werror
-all: build/libpacket.so build/bench
+all: build/libpacket.so build/bench build/asm/libpacket.so
+
+build/asm/libpacket.so: src/packet.S | build
+	mkdir -p build/asm
+	$(CC) -fPIC -shared -DENTRY=packet_header -DPOLICY=packet_allowed $< -o $@
 
 build:
 	mkdir -p $@

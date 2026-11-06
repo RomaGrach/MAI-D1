@@ -8,6 +8,7 @@
 .globl ENTRY
 .type ENTRY, @function
 ENTRY:
+.Lheader:
     cmp rsi, 20
     jb .Ldrop
     cmp rsi, 1500
@@ -48,4 +49,27 @@ ENTRY:
     xor eax, eax
     ret
 .size ENTRY, .-ENTRY
+
+/* The local header routine only clobbers rax, rcx, rdx and rsi. */
+#ifndef POLICY
+#define POLICY packet_allowed_asm
+#endif
+.globl POLICY
+.type POLICY, @function
+POLICY:
+    mov r8d, edx
+    mov r9d, ecx
+    sub rsp, 8
+    call .Lheader
+    add rsp, 8
+    test eax, eax
+    jz .Lpolicy_ret
+    xor eax, eax
+    cmp DWORD PTR [rdi+12], r8d
+    jne .Lpolicy_ret
+    cmp DWORD PTR [rdi+16], r9d
+    sete al
+.Lpolicy_ret:
+    ret
+.size POLICY, .-POLICY
 .section .note.GNU-stack,"",@progbits
