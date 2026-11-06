@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 mode=$1
 out=$(realpath "$2")
 tmp=$(mktemp -d)
-umask 077
+umask 022
 l="d1cmp-l-$$"; r="d1cmp-r-$$"
 owned=(); pids=()
 finish(){
@@ -29,7 +29,7 @@ raw|bucket)
 wireguard)
   for ns in "$l" "$r"; do
     ip -n "$ns" link add mvpn0 type wireguard
-    wg genkey > "$tmp/$ns.key"
+    (umask 077; wg genkey > "$tmp/$ns.key")
     wg pubkey < "$tmp/$ns.key" > "$tmp/$ns.pub"
   done
   ip netns exec "$l" wg set mvpn0 listen-port 7444 private-key "$tmp/$l.key" peer "$(cat "$tmp/$r.pub")" allowed-ips 10.77.0.2/32 endpoint 192.0.2.2:7444

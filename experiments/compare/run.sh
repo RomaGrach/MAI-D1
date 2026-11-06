@@ -9,3 +9,4 @@ make test
 for mode in raw bucket wireguard esp; do
   sudo bash experiments/compare/net.sh "$mode" "$out"
 done
+python3 experiments/compare/summarize.py "$out" > "$out/summary.json"
