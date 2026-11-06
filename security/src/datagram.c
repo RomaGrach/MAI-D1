@@ -30,7 +30,7 @@ static int derive(SSL *tls, struct direction *key, const char *label, uint8_t pr
 {
     unsigned char material[36];
     int ok = SSL_export_keying_material(tls, material, sizeof(material), label,
-                                        strlen(label), &profile, 1);
+                                        strlen(label), &profile, 1, 1);
     if (ok) {
         memcpy(key->key, material, 32);
         memcpy(key->salt, material + 32, 4);
