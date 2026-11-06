@@ -1,0 +1,10 @@
+profile,inner_ip_bytes,outer_udp_payload_bytes,outer_ip_bytes
+raw,80,106,134
+raw,120,146,174
+raw,230,256,284
+raw,231,257,285
+raw,486,512,540
+raw,487,513,541
+raw,998,1024,1052
+raw,999,1025,1053
+raw,1360,1386,1414

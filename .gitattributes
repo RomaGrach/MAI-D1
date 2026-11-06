@@ -1,2 +1,5 @@
 * text=auto eol=lf
 *.pkt binary
+*.PKT binary
+*.BIN binary
+*.pcap binary

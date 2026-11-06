@@ -9,10 +9,10 @@ build/asm/libpacket.so: src/packet.S | build
 build:
 	mkdir -p $@
 
-build/libpacket.so: src/packet.c src/packet.S | build
+build/libpacket.so: ../security/src/packet.c src/packet.S | build
 	$(CC) $(CFLAGS) -fPIC -shared $^ -o $@
 
-build/bench: tests/bench.c src/packet.c src/packet.S | build
+build/bench: tests/bench.c ../security/src/packet.c src/packet.S | build
 	$(CC) $(CFLAGS) $^ -o $@
 
 test: all

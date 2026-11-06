@@ -13,5 +13,7 @@ test: build/tunnel
 	python3 tests/session.py
 	python3 tests/wire.py
 	python3 tests/datagrams.py
+	$(CC) $(CFLAGS) tests/vector.c src/records.c src/replay.c -lcrypto -o build/vector
+	./build/vector
 
 .PHONY: test

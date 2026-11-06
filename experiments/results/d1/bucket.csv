@@ -1,0 +1,10 @@
+profile,inner_ip_bytes,outer_udp_payload_bytes,outer_ip_bytes
+bucket,80,256,284
+bucket,120,256,284
+bucket,230,256,284
+bucket,231,512,540
+bucket,486,512,540
+bucket,487,1024,1052
+bucket,998,1024,1052
+bucket,999,1400,1428
+bucket,1360,1400,1428
