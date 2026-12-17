@@ -1,0 +1,27 @@
+name: Проверка MAI-D1
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux · C, x86-64 и результаты
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: make test
+      - run: python3 -m pip install cryptography
+      - run: python3 verify.py --full
+
+  windows:
+    name: Windows · проверка DLL
+    runs-on: windows-2022
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -B -X utf8 lab/windows-x64/show.py
