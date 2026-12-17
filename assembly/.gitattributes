@@ -1,2 +1,8 @@
 * text=auto eol=lf
 *.pkt binary
+*.BAT binary
+*.EXE binary
+*.dll binary
+*.cmd text eol=crlf
+*.PKT binary
+*.BIN binary

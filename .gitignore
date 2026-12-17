@@ -3,3 +3,7 @@ __pycache__/
 *.pem
 *.key
 *.srl
+.venv/
+*.pyc
+assembly/dos/ACTUAL.OUT
+*.OBJ

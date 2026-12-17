@@ -3,3 +3,9 @@
 *.PKT binary
 *.BIN binary
 *.pcap binary
+*.BAT binary
+*.EXE binary
+*.dll binary
+*.cmd text eol=crlf
+*.PKT binary
+*.BIN binary
