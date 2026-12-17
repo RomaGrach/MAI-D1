@@ -1,6 +1,6 @@
 ![MAI-D1. Сравнение наблюдаемых длин пакетов с заполнением и без него](docs/mai-d1.svg)
 
-[![Проверка MAI-D1](https://github.com/RomaGrach/MAI-D1/actions/workflows/check.yml/badge.svg)](https://github.com/RomaGrach/MAI-D1/actions/workflows/check.yml)
+[![Проверка MAI-D1](https://github.com/RomaGrach/MAI-D1/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/RomaGrach/MAI-D1/actions/workflows/check.yml)
 [**Скачать проект целиком**](https://github.com/RomaGrach/MAI-D1/archive/refs/heads/main.zip) · [Протокол](docs/protocol.md) · [Результаты](experiments/results/peers) · [DOSBox](assembly/dos)
 
 # MAI-D1 · Учебный VPN и обработка пакетов на x86
@@ -36,7 +36,7 @@ python verify.py --full
 
 ## Что показали измерения
 
-На графике вверху каждая точка соответствует паре длин из [raw.csv](experiments/results/peers/raw.csv) и [bucket.csv](experiments/results/peers/bucket.csv). Внутренние размеры от 64 до 1 360 байт встречаются по одному разу. У пакетов длиной 230 и 231 байт после заполнения получаются внешние размеры 284 и 540 байт. При увеличении исходного размера ещё на один байт внешний размер остаётся равным 540.
+График построен по измерениям из [raw.csv](experiments/results/peers/raw.csv) и [bucket.csv](experiments/results/peers/bucket.csv). Внутренние размеры от 64 до 1 360 байт встречаются по одному разу. У пакетов длиной 230 и 231 байт после заполнения получаются внешние размеры 284 и 540 байт. При увеличении исходного размера ещё на один байт внешний размер остаётся равным 540.
 
 | Профиль | Различимых внешних длин | Точное угадывание по одной длине | Дополнительный объём |
 |---|---:|---:|---:|
