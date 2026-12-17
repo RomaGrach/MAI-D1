@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="336" viewBox="0 0 1180 336" role="img" aria-labelledby="title description">
+<title id="title">MAI-D1. Защита информации и языки ассемблера</title>
+<desc id="description">Из 1297 разных длин IPv4 в режиме raw видны все 1297, а с заполнением остаются четыре.</desc>
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#1b374a" stroke-width="1"/></pattern></defs>
+<rect width="1180" height="336" rx="18" fill="#081e2f"/>
+<rect width="1180" height="336" rx="18" fill="url(#grid)" opacity=".55"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<path d="M48 51h20m6 0h8m6 0h5" stroke="#61e3bb" stroke-width="7"/>
+<text x="109" y="58" font-size="18" fill="#a4c6d9" letter-spacing="3">МАИ  /  СЕТЕВОЙ СТЕНД</text>
+<text x="44" y="155" font-size="92" font-weight="700" fill="#f3f8fd" letter-spacing="-4">MAI-D1</text>
+<text x="49" y="207" font-size="27" fill="#e2edf6">Защита информации</text>
+<text x="49" y="243" font-size="27" fill="#e2edf6">и языки ассемблера</text>
+<text x="49" y="294" font-family="DejaVu Sans Mono,monospace" font-size="19" fill="#61e3bb">C  /  x86-64  /  TASM  /  Python</text>
+<path d="M530 40V296" stroke="#325267"/>
+<text x="594" y="53" font-size="20" font-weight="600" fill="#f3f8fd">Видимая длина IPv4, байт</text>
+<path d="M650 218.60H1122" stroke="#416077" stroke-dasharray="4 5"/><text x="638" y="223.60" fill="#b0c9d7" font-size="15" text-anchor="end">284</text>
+<path d="M650 186.69H1122" stroke="#416077" stroke-dasharray="4 5"/><text x="638" y="191.69" fill="#b0c9d7" font-size="15" text-anchor="end">540</text>
+<path d="M650 122.87H1122" stroke="#416077" stroke-dasharray="4 5"/><text x="638" y="127.87" fill="#b0c9d7" font-size="15" text-anchor="end">1052</text>
+<path d="M650 76.00H1122" stroke="#416077" stroke-dasharray="4 5"/><text x="638" y="81.00" fill="#b0c9d7" font-size="15" text-anchor="end">1428</text>
+<polyline points="650.00,239.29 1122.00,77.75" fill="none" stroke="#ffb46e" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="650.00,218.60 710.46,218.60 710.82,186.69 803.69,186.69 804.06,122.87 990.16,122.87 990.52,76.00 1122.00,76.00" fill="none" stroke="#61e3bb" stroke-width="4" stroke-linejoin="round"/>
+<path d="M650 254H1122" stroke="#52758b"/>
+<g font-size="15" fill="#b0c9d7"><text x="650" y="274">64</text><text x="1122" y="274" text-anchor="end">1360</text><text x="885" y="274" text-anchor="middle">Исходная длина, байт</text></g>
+<g font-size="17"><text x="650" y="310" fill="#ffb46e">raw · 1 297 длин</text><text x="1122" y="310" text-anchor="end" fill="#61e3bb">bucket · 4 длины</text></g>
+</g></svg>
